@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Faculté des Sciences de Tunis - Visite Virtuelle</title>
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.105/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.105/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- PAGE 1 : ACCUEIL -->
+
+<div id="page-accueil" class="page active">
+  <div class="bg-image"></div>
+  <div class="overlay-gradient"></div>
+
+  <!-- Barre supérieure des logos -->
+  <div class="accueil-header">
+    <div class="logo-container">
+      <img src="FST_logo.png" class="header-logo" alt="FST" onerror="this.outerHTML='<span>FST</span>'">
+      <div class="header-sep"></div>
+      <img src="UTM.png" class="header-logo" alt="UTM" onerror="this.outerHTML='<span>UTM</span>'">
+    </div>
+  </div>
+
+  <!-- Contenu Principal -->
+  <div class="accueil-content">
+    <div class="welcome-tag">Bienvenue à</div>
+    <h1 class="accueil-title">Faculté des Sciences<br><span class="highlight">de Tunis</span></h1>
+
+    <p class="accueil-desc">
+      Explorez le campus à travers un jumeau numérique 3D interactif. 
+      Recherchez vos salles en temps réel et consultez les plans d'évacuation en un clic.
+    </p>
+
+    <div class="accueil-btns">
+      <button class="accueil-btn" onclick="allerVers('page-carte')">
+        <span class="btn-icon">🔍</span>
+        <span class="btn-text">Chercher une salle</span>
+      </button>
+      <button class="accueil-btn" onclick="allerVers('page-evacuation')">
+        <span class="btn-icon">🚨</span>
+        <span class="btn-text">Plans d'évacuation</span>
+      </button>
+      <button class="accueil-btn" onclick="allerVers('page-video')">
+        <span class="btn-icon">🏛️</span>
+        <span class="btn-text">Jumeau Numérique 3D</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="accueil-footer">
+    © 2026 Faculté des Sciences de Tunis · Campus El Manar
+  </div>
+</div>
+
+<!--  PAGE 2 : CARTE 3D -->
+<div id="page-carte" class="page">
+  <div id="carte-header">
+    <div class="carte-header-left">
+      <img src="FST_logo.png" class="carte-logo" alt="FST"
+           onerror="this.outerHTML='<div class=\'carte-logo-placeholder\'>FST</div>'">
+      <div class="carte-header-title">
+        <h1>Faculté des Sciences de Tunis - Visite Virtuelle</h1>
+        <p>Campus El Manar</p>
+      </div>
+    </div>
+    <button id="btn-retour-accueil" onclick="allerVers('page-accueil')">← Accueil</button>
+  </div>
+
+  <div id="searchPanel">
+    <div class="search-box">
+      <div class="search-label">🔍 Rechercher un espace</div>
+      <div class="input-group">
+        <div class="input-wrapper">
+          <input type="text" id="classInput" placeholder="Ex: G202, Bureau doyen..." autocomplete="off">
+          <div id="suggestions"></div>
+        </div>
+        <button id="btnSearch">GO</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="customPopup">
+    <div class="popup-topbar">
+      <span>📍</span>
+      <span id="mainTitle"></span>
+      <button id="popupClose">✕</button>
+    </div>
+    <div id="popupBody">
+      <div id="popupRows"></div>
+      <div id="popupImageContainer">
+        <img id="popupImage" src="" alt="Photo">
+      </div>
+    </div>
+  </div>
+
+  <div id="layerSelector">
+    <div class="layer-label">🗺️ Fond de carte</div>
+    <div class="layer-options">
+      <button class="layer-btn active" data-layer="osm">OSM</button>
+      <button class="layer-btn" data-layer="satellite">Satellite</button>
+    </div>
+  </div>
+
+  <div class="fab-group">
+    <button class="fab" id="btnHome">🏠 Entrée FST</button>
+    <button class="fab" onclick="allerVers('page-evacuation')">🚨 Plans évacuation</button>
+    <button class="fab" onclick="allerVers('page-accueil')">ℹ️ Accueil</button>
+  </div>
+
+  <div id="cesiumContainer"></div>
+</div>
+
+<!-- ═══════════════ PAGE 3 — PLANS D'ÉVACUATION ═══════════════ -->
+<div id="page-evacuation" class="page">
+  <div class="evac-page-header">
+    <h1>🚨 Plans d'évacuation incendie</h1>
+    <button id="btn-retour-evac" onclick="allerVers('page-accueil')">← Retour</button>
+  </div>
+
+  <div class="evac-description">
+    <p>
+      Ces plans ont été réalisés dans le cadre du présent projet à titre de
+      <strong>prototype</strong>, couvrant les départements <strong>nouveau BG</strong> et
+      <strong>Biologie</strong> de la Faculté des Sciences de Tunis. Leur objectif est d'informer
+      et de guider étudiants, enseignants et visiteurs lors d'une situation d'urgence incendie,
+      en indiquant les sorties de secours, les extincteurs et les chemins d'évacuation par étage.
+    </p>
+  </div>
+
+  <div class="evac-scroll-wrapper">
+    <div class="evac-plans-track">
+      <div class="evac-plan-card" onclick="ouvrirImage('bilogie_etage0.png')">
+        <img src="bilogie_etage0.png" class="evac-plan-img" alt="Biologie RDC">
+        <div class="evac-plan-footer">
+          <div class="evac-plan-title">Département Biologie</div>
+          <div class="evac-plan-sub">Rez-de-chaussée · Étage 0</div>
+          <div class="evac-click-hint">🔍 Cliquer pour agrandir</div>
+        </div>
+      </div>
+
+      <div class="evac-plan-card" onclick="ouvrirImage('biologie_etage1.png')">
+        <img src="biologie_etage1.png" class="evac-plan-img" alt="Biologie Étage 1">
+        <div class="evac-plan-footer">
+          <div class="evac-plan-title">Département Biologie</div>
+          <div class="evac-plan-sub">1er étage</div>
+          <div class="evac-click-hint">🔍 Cliquer pour agrandir</div>
+        </div>
+      </div>
+
+      <div class="evac-plan-card" onclick="ouvrirImage('biologie_etage2.png')">
+        <img src="biologie_etage2.png" class="evac-plan-img" alt="Biologie Étage 2">
+        <div class="evac-plan-footer">
+          <div class="evac-plan-title">Département Biologie</div>
+          <div class="evac-plan-sub">2ème étage</div>
+          <div class="evac-click-hint">🔍 Cliquer pour agrandir</div>
+        </div>
+      </div>
+
+      <div class="evac-plan-card" onclick="ouvrirImage('geomatique rez de chausse.png')">
+        <img src="geomatique rez de chaussé.png" class="evac-plan-img" alt="Géomatique RDC">
+        <div class="evac-plan-footer">
+          <div class="evac-plan-title">Département BG</div>
+          <div class="evac-plan-sub">Rez-de-chaussée</div>
+          <div class="evac-click-hint">🔍 Cliquer pour agrandir</div>
+        </div>
+      </div>
+
+      <div class="evac-plan-card" onclick="ouvrirImage('geomatique 1ére etage.png')">
+        <img src="geomatique 1ére etage.png" class="evac-plan-img" alt="Géomatique 1er étage">
+        <div class="evac-plan-footer">
+          <div class="evac-plan-title">Département BG</div>
+          <div class="evac-plan-sub">1er étage</div>
+          <div class="evac-click-hint">🔍 Cliquer pour agrandir</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE 4 — JUMEAU NUMÉRIQUE ═══════════════ -->
+<div id="page-video" class="page">
+  <div class="video-page-header">
+    <button class="btn-back" onclick="allerVers('page-accueil')">⬅ Retour à l'accueil</button>
+  </div>
+  
+  <div class="video-frame-container">
+    <iframe 
+      id="videoPlayer" 
+      src="https://drive.google.com/file/d/1bX7DNkxcy0Y2RhSeREUIkaha-GWKDyee/preview" 
+      frameborder="0" 
+      allow="autoplay; encrypted-media" 
+      allowfullscreen>
+    </iframe>
+  </div>
+</div>
+<!-- MODAL IMAGE PLEIN ÉCRAN -->
+<div id="imgModal">
+  <img id="imgModalImg" src="" alt="Plan">
+  <button id="imgModalClose" onclick="fermerImageModal()">✕</button>
+</div>
+
+<script>
+  var cesiumInit = false;
+
+  function allerVers(pageId) {
+    document.querySelectorAll('.page').forEach(function(p) {
+      p.classList.remove('active');
+    });
+    document.getElementById(pageId).classList.add('active');
+    if (pageId === 'page-carte' && !cesiumInit) {
+      cesiumInit = true;
+      initCesium();
+    }
+    var v = document.getElementById('videoPlayer');
+    if (pageId === 'page-video') { v.play(); }
+    else { v.pause(); }
+  }
+
+  function ouvrirImage(src) {
+    document.getElementById('imgModalImg').src = src;
+    document.getElementById('imgModal').classList.add('open');
+  }
+  function fermerImageModal() {
+    document.getElementById('imgModal').classList.remove('open');
+  }
+  document.getElementById('imgModal').addEventListener('click', function(e) {
+    if (e.target === this) fermerImageModal();
+  });
+
+  var viewer;
+
+  function initCesium() {
+    Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlNTRkNzIzMy02ODRlLTRiNjUtYjgzZi0zYWM1Zjg0MjMzMWIiLCJpZCI6Mzg2OTcyLCJpYXQiOjE3NzAyMTM2MTd9.bhewKEWKPl299LGoWW54V7eLOgblAjIihEwZK_zELGI';
+
+    viewer = new Cesium.Viewer('cesiumContainer', {
+      imageryProvider: new Cesium.OpenStreetMapImageryProvider({
+        url: 'https://tile.openstreetmap.org/'
+      }),
+      terrainProvider: Cesium.createWorldTerrain(),
+      animation: false, timeline: false, infoBox: false,
+      navigationHelpButton: false, homeButton: false,
+      geocoder: false, baseLayerPicker: false,
+      fullscreenButton: false, sceneModePicker: false
+    });
+
+    var tileset = viewer.scene.primitives.add(
+      new Cesium.Cesium3DTileset({ url: Cesium.IonResource.fromAssetId(4999440) })
+    );
+    tileset.readyPromise.then(function() { volerVersEntree(); });
+
+    document.querySelectorAll('.layer-btn').forEach(function(btn) {
+      btn.onclick = function() {
+        document.querySelectorAll('.layer-btn').forEach(function(b) { b.classList.remove('active'); });
+        this.classList.add('active');
+        viewer.imageryLayers.removeAll();
+        if (this.dataset.layer === 'osm') {
+          viewer.imageryLayers.addImageryProvider(
+            new Cesium.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/' })
+          );
+        } else {
+          viewer.imageryLayers.addImageryProvider(
+            new Cesium.IonImageryProvider({ assetId: 2 })
+          );
+        }
+      };
+    });
+
+    document.getElementById('btnHome').onclick = volerVersEntree;
+  }
+
+  var SUPABASE_URL = "https://dubntbocjrrxyywlvawf.supabase.co";
+  var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR1Ym50Ym9janJyeHl5d2x2YXdmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNzQyNzYsImV4cCI6MjA5NDg1MDI3Nn0.hvUsDjNL0-VKljkI2vxU46Jd63-90MYIGEbZn_RKcig";
+  var PHOTOS_ADMIN = "https://dubntbocjrrxyywlvawf.supabase.co/storage/v1/object/public/photo-admin";
+  var PHOTOS_EXT   = "https://dubntbocjrrxyywlvawf.supabase.co/storage/v1/object/public/espaces_externe";
+  var VUE_INITIALE = {
+    lon: 10.148495195575565, lat: 36.833812009464644,
+    height: 110.98892410305015,
+    heading: 274.7516003423347, pitch: 0.12326223299494564
+  };
+
+  var sallesData = [], adminData = [], externeData = [];
+  var hdrs = {
+    "apikey": SUPABASE_KEY,
+    "Authorization": "Bearer " + SUPABASE_KEY,
+    "Range": "0-9999"
+  };
+
+  fetch(SUPABASE_URL + '/rest/v1/salle_fst?select=*', { headers: hdrs })
+    .then(function(r){ return r.json(); }).then(function(d){ sallesData = d; });
+  fetch(SUPABASE_URL + '/rest/v1/admin?select=*', { headers: hdrs })
+    .then(function(r){ return r.json(); }).then(function(d){ adminData = d; });
+  fetch(SUPABASE_URL + '/rest/v1/espaces_externe?select=*', { headers: hdrs })
+    .then(function(r){ return r.json(); }).then(function(d){ externeData = d; });
+
+  function volerVersEntree() {
+    if (!viewer) return;
+    viewer.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(VUE_INITIALE.lon, VUE_INITIALE.lat, VUE_INITIALE.height),
+      orientation: {
+        heading: Cesium.Math.toRadians(VUE_INITIALE.heading),
+        pitch:   Cesium.Math.toRadians(VUE_INITIALE.pitch), roll: 0
+      },
+      duration: 3.0
+    });
+    fermerPopup();
+  }
+
+  function afficherPopup(titre, rows, photoUrl) {
+    document.getElementById('mainTitle').textContent = titre;
+    document.getElementById('popupRows').innerHTML = rows.map(function(r) {
+      return '<div class="popup-row"><span class="popup-label">'+r.label+'</span><span class="popup-value">'+r.value+'</span></div>';
+    }).join('');
+    var imgEl = document.getElementById('popupImage');
+    var imgContainer = document.getElementById('popupImageContainer');
+    if (photoUrl) {
+      imgEl.src = photoUrl;
+      imgContainer.style.display = 'block';
+      imgEl.onerror = function() {
+        var cur = imgEl.src;
+        if (cur.indexOf('.jfif') !== -1) {
+          imgEl.onerror = function() {
+            imgEl.onerror = function() { imgContainer.style.display = 'none'; };
+            imgEl.src = photoUrl.replace('.jfif', '.jpg');
+          };
+          imgEl.src = photoUrl.replace('.jfif', '.jpeg');
+        } else if (cur.indexOf('.jpeg') !== -1) {
+          imgEl.onerror = function() { imgContainer.style.display = 'none'; };
+          imgEl.src = photoUrl.replace('.jpeg', '.jpg');
+        } else { imgContainer.style.display = 'none'; }
+      };
+    } else { imgContainer.style.display = 'none'; imgEl.src = ''; }
+    document.getElementById('customPopup').style.display = 'block';
+  }
+
+  function fermerPopup() {
+    document.getElementById('customPopup').style.display = 'none';
+    if (viewer) viewer.entities.removeAll();
+  }
+  document.getElementById('popupClose').onclick = fermerPopup;
+
+  function normaliser(str) {
+    return (str||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  }
+
+  function naviguerVers(found, type) {
+    var lon = found.geom.coordinates[0];
+    var lat = found.geom.coordinates[1];
+    fermerPopup();
+    viewer.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(lon, lat, 200),
+      duration: 4.0,
+      complete: function() {
+        viewer.entities.removeAll();
+        viewer.entities.add({
+          position: Cesium.Cartesian3.fromDegrees(lon, lat, 5),
+          ellipse: {
+            semiMinorAxis: 5, semiMajorAxis: 5,
+            material: Cesium.Color.LIME.withAlpha(0.25),
+            outline: true, outlineColor: Cesium.Color.LIME, outlineWidth: 3,
+            heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND
+          }
+        });
+        if (type === "salle") {
+          var cap = found['Capacité'];
+          var rows = [
+            {label:"Département", value:found.Dep||'N/A'},
+            {label:"Étage", value:found.etage!=null?found.etage:'N/A'}
+          ];
+          if (cap && cap > 0) rows.push({label:"Capacité", value:cap+" pers."});
+          afficherPopup(found.nom_salle, rows, (found.photo&&found.photo!=='') ? PHOTOS_EXT+'/'+found.photo : null);
+        } else if (type === "admin") {
+          afficherPopup(found.nom, [
+            {label:"Localisation", value:found.Loc||'N/A'},
+            {label:"Étage", value:found.etage!=null?found.etage:'N/A'}
+          ], PHOTOS_ADMIN+'/'+found.photo);
+        } else {
+          var rows = [];
+          var ce = found['Capacité'];
+          if (ce && ce > 0) rows.push({label:"Capacité", value:ce+" pers."});
+          afficherPopup(found.Nom, rows, PHOTOS_EXT+'/'+found.Photo);
+        }
+      }
+    });
+  }
+
+  var toutesLesSuggestions = [];
+  document.getElementById('classInput').addEventListener('input', function() {
+    var val = this.value.trim();
+    var sugEl = document.getElementById('suggestions');
+    if (val.length < 2) { sugEl.style.display='none'; toutesLesSuggestions=[]; return; }
+    var vn = normaliser(val);
+    var rS = sallesData.map(function(r,i){return{nom:r.nom_salle,dep:r.Dep||'',type:'salle',index:i};})
+      .filter(function(r){return normaliser(r.nom).indexOf(vn)!==-1;}).slice(0,10);
+    var rA = adminData.map(function(r,i){return{nom:r.nom,dep:r.Loc||'',type:'admin',index:i};})
+      .filter(function(r){return normaliser(r.nom).indexOf(vn)!==-1;}).slice(0,10);
+    var rE = externeData.map(function(r,i){return{nom:r.Nom,dep:'Espace externe',type:'externe',index:i};})
+      .filter(function(r){return normaliser(r.nom).indexOf(vn)!==-1;}).slice(0,10);
+    toutesLesSuggestions = rS.concat(rA).concat(rE);
+    if (toutesLesSuggestions.length===0){sugEl.style.display='none';return;}
+    sugEl.innerHTML = toutesLesSuggestions.map(function(r,i){
+      var b = r.type==='admin'?'<span class="suggestion-badge admin">Admin</span>'
+        :r.type==='externe'?'<span class="suggestion-badge externe">Externe</span>':'';
+      return '<div class="suggestion-item" data-index="'+i+'"><span class="suggestion-nom">'+r.nom+
+        '<span class="suggestion-dep">'+r.dep+'</span></span>'+b+'</div>';
+    }).join('');
+    sugEl.querySelectorAll('.suggestion-item').forEach(function(el){
+      el.addEventListener('click',function(){
+        var idx=parseInt(this.dataset.index);
+        var s=toutesLesSuggestions[idx];
+        document.getElementById('classInput').value=s.nom;
+        sugEl.style.display='none';
+        if(s.type==='salle') naviguerVers(sallesData[s.index],'salle');
+        else if(s.type==='admin') naviguerVers(adminData[s.index],'admin');
+        else naviguerVers(externeData[s.index],'externe');
+      });
+    });
+    sugEl.style.display='block';
+  });
+
+  document.addEventListener('click',function(e){
+    if(!document.getElementById('searchPanel').contains(e.target))
+      document.getElementById('suggestions').style.display='none';
+  });
+
+  document.getElementById('btnSearch').onclick = function(){
+    var val=document.getElementById('classInput').value.trim();
+    document.getElementById('suggestions').style.display='none';
+    var found=sallesData.find(function(r){return normaliser(r.nom_salle)===normaliser(val);});
+    var type='salle';
+    if(!found){found=adminData.find(function(r){return normaliser(r.nom)===normaliser(val);});type='admin';}
+    if(!found){found=externeData.find(function(r){return normaliser(r.Nom)===normaliser(val);});type='externe';}
+    if(!found){alert("'"+val+"' introuvable. Utilisez les suggestions.");return;}
+    naviguerVers(found,type);
+  };
+
+  document.getElementById('classInput').addEventListener('keypress',function(e){
+    if(e.key==='Enter') document.getElementById('btnSearch').click();
+  });
+</script>
+</body>
+</html>
